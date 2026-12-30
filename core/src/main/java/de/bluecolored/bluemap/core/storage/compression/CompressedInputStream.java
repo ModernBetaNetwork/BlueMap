@@ -35,6 +35,7 @@ import java.io.InputStream;
 public class CompressedInputStream extends DelegateInputStream {
 
     private final Compression compression;
+    private InputStream decompressed;
 
     /**
      * Creates a new CompressedInputStream with {@link Compression#NONE} from an (uncompressed) {@link InputStream}.
@@ -58,7 +59,17 @@ public class CompressedInputStream extends DelegateInputStream {
      * Returns the decompressed {@link InputStream}
      */
     public InputStream decompress() throws IOException {
-        return compression.decompress(in);
+        return decompressed = compression.decompress(in);
+    }
+
+    @Override
+    public void close() throws IOException {
+        // close decompressing streams too
+        if (decompressed != null) {
+            decompressed.close();
+        } else {
+            super.close();
+        }
     }
 
     /**
